@@ -27,6 +27,10 @@ export const STRINGS = {
     privacy: "Privacy",
     back: "Back",
     explanation: "Explanation",
+    leaveTitle: "Leave the quiz?",
+    leaveMessage: "Your progress in this round will be lost.",
+    leave: "Leave",
+    cancel: "Cancel",
   },
   hy: {
     title: "Շախմատային վիկտորինա",
@@ -52,6 +56,10 @@ export const STRINGS = {
     privacy: "Գաղտնիություն",
     back: "Հետ",
     explanation: "Բացատրություն",
+    leaveTitle: "Լքե՞լ վիկտորինան",
+    leaveMessage: "Այս ռաունդի առաջընթացը կկորի։",
+    leave: "Լքել",
+    cancel: "Չեղարկել",
   },
   ru: {
     title: "Шахматная викторина",
@@ -77,6 +85,10 @@ export const STRINGS = {
     privacy: "Конфиденциальность",
     back: "Назад",
     explanation: "Пояснение",
+    leaveTitle: "Выйти из викторины?",
+    leaveMessage: "Прогресс этого раунда будет потерян.",
+    leave: "Выйти",
+    cancel: "Отмена",
   },
 } satisfies Record<Lang, unknown>;
 

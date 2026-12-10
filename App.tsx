@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Alert, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { LANG_LABELS, STRINGS, type Strings } from './src/i18n';
@@ -38,15 +38,27 @@ export default function App() {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [phase, index]);
 
+  /** Returns to the main page, asking first if a round is in progress. */
+  const goBack = () => {
+    if (phase !== 'playing') {
+      setPhase('setup');
+      return;
+    }
+    Alert.alert(t.leaveTitle, t.leaveMessage, [
+      { text: t.cancel, style: 'cancel' },
+      { text: t.leave, style: 'destructive', onPress: () => setPhase('setup') },
+    ]);
+  };
+
   // Android's back button/gesture returns to the main page instead of closing the app.
   useEffect(() => {
     if (phase === 'setup') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setPhase('setup');
+      goBack();
       return true;
     });
     return () => sub.remove();
-  }, [phase]);
+  });
 
   const changeLang = (next: Lang) => {
     setLang(next);
@@ -63,7 +75,8 @@ export default function App() {
   /** `slot` is the on-screen position of the tapped option. */
   const pick = (slot: number) => {
     if (phase !== 'playing' || picked !== null || !current) return;
-    setResults((r) => [...r, { item: current, picked: current.order[slot] }]);
+    // Checked against the latest state, so a fast double-tap can't record two answers.
+    setResults((r) => (r.length > index ? r : [...r, { item: current, picked: current.order[slot] }]));
   };
 
   const next = () => {
@@ -89,7 +102,7 @@ export default function App() {
         <ScrollView ref={scrollRef} contentContainerStyle={styles.app}>
           <View style={styles.topBar}>
             {phase !== 'setup' ? (
-              <Pressable onPress={() => setPhase('setup')} accessibilityRole="button" hitSlop={12}>
+              <Pressable onPress={goBack} accessibilityRole="button" hitSlop={12}>
                 <Text style={styles.back}>← {t.back}</Text>
               </Pressable>
             ) : (
@@ -135,7 +148,7 @@ export default function App() {
             />
           )}
 
-          <Pressable style={styles.footer} onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link">
+          <Pressable style={styles.footer} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} accessibilityRole="link">
             <Text style={styles.link}>{t.privacy}</Text>
           </Pressable>
         </ScrollView>
@@ -234,7 +247,7 @@ function Play(props: {
         </Text>
       </View>
       <View style={styles.bar}>
-        <View style={[styles.barFill, { width: `${(props.index / props.total) * 100}%` }]} />
+        <View style={[styles.barFill, { width: `${((props.index + (picked !== null ? 1 : 0)) / props.total) * 100}%` }]} />
       </View>
 
       <Text style={styles.question}>{text.question}</Text>

@@ -29,7 +29,12 @@ export function saveLang(lang: Lang) {
 
 export function loadBest(): Record<string, number> {
   try {
-    return JSON.parse(Storage.getItemSync(BEST_KEY) ?? '{}') ?? {};
+    const parsed: unknown = JSON.parse(Storage.getItemSync(BEST_KEY) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    // Keep only numeric scores, dropping anything malformed.
+    return Object.fromEntries(
+      Object.entries(parsed).filter((e): e is [string, number] => typeof e[1] === 'number')
+    );
   } catch {
     return {};
   }

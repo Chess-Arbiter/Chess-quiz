@@ -69,7 +69,8 @@ export function validateQuizData(data: unknown): QuizData {
   return d;
 }
 
-export const DATA = validateQuizData(rawData);
+// Validated while developing; skipped in production builds so a bad edit can't crash the app on launch.
+export const DATA: QuizData = __DEV__ ? validateQuizData(rawData) : (rawData as QuizData);
 
 export function shuffle<T>(items: readonly T[], random = Math.random): T[] {
   const out = [...items];
