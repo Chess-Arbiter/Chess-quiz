@@ -31,6 +31,10 @@
       "eas": {
         "projectId": "7e65d282-472c-43ee-98b5-e4c7c3ae7d6d"
       }
-    }
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-status-bar"
+    ]
   }
 }
